@@ -5,6 +5,9 @@ export const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 );
 
+export type Palette = 'ink' | 'soft' | 'coffee';
+export const PALETTES: Palette[] = ['ink', 'soft', 'coffee'];
+
 export type Theme = 'life' | 'funny' | 'existential' | 'romantic';
 export const THEMES: Theme[] = ['life', 'funny', 'existential', 'romantic'];
 

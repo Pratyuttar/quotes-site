@@ -1,25 +1,39 @@
-'use client';
+"use client";
 
-import { Filters, MONTHS, THEMES, Theme, facets } from '@/lib/data';
+import { Filters, MONTHS, THEMES, Theme, Palette, facets } from "@/lib/data";
 
 type Props = {
   data: ReturnType<typeof facets>;
   f: Filters;
   set: (patch: Partial<Filters>) => void;
-  theme: 'ink' | 'soft';
-  setTheme: (t: 'ink' | 'soft') => void;
-  font: 'script' | 'type' | 'plain';
-  setFont: (f: 'script' | 'type' | 'plain') => void;
+  theme: Palette;
+  cycleTheme: () => void;
+  font: "script" | "type" | "plain";
+  setFont: (f: "script" | "type" | "plain") => void;
   open: boolean;
   reset: () => void;
   active: boolean;
 };
 
 function Item({
-  label, count, on, onClick, sub = false,
-}: { label: string; count?: number; on: boolean; onClick: () => void; sub?: boolean }) {
+  label,
+  count,
+  on,
+  onClick,
+  sub = false,
+}: {
+  label: string;
+  count?: number;
+  on: boolean;
+  onClick: () => void;
+  sub?: boolean;
+}) {
   return (
-    <button className={sub ? 'item sub' : 'item'} aria-pressed={on} onClick={onClick}>
+    <button
+      className={sub ? "item sub" : "item"}
+      aria-pressed={on}
+      onClick={onClick}
+    >
       <span>{label}</span>
       {count !== undefined && <span className="count">{count}</span>}
     </button>
@@ -36,9 +50,9 @@ export default function Sidebar(p: Props) {
           className="wordmark-btn"
           onClick={p.reset}
           aria-label="Clear all filters"
-          title={p.active ? 'Clear all filters' : 'Everything, newest first'}
+          title={p.active ? "Clear all filters" : "Everything, newest first"}
         >
-          quotes<span data-active={p.active}>~</span>
+          quotes..
         </button>
       </h1>
 
@@ -46,13 +60,12 @@ export default function Sidebar(p: Props) {
       <div className="controls">
         <button
           className="chip"
-          aria-pressed={p.theme === 'soft'}
-          onClick={() => p.setTheme(p.theme === 'ink' ? 'soft' : 'ink')}
-          title="Switch theme"
+          onClick={p.cycleTheme}
+          title="Cycle theme: ink -> soft -> coffee"
         >
-          {p.theme === 'ink' ? 'soft' : 'ink'}
+          {p.theme}
         </button>
-        {(['script', 'type', 'plain'] as const).map((name) => (
+        {(["script", "type", "plain"] as const).map((name) => (
           <button
             key={name}
             className="chip"
@@ -60,7 +73,7 @@ export default function Sidebar(p: Props) {
             onClick={() => p.setFont(name)}
             title={`${name} typeface`}
           >
-            {name === 'script' ? 'Aa' : name === 'type' ? 'Aa.' : 'Aa·'}
+            {name === "script" ? "Aa" : name === "type" ? "Aa." : "Aa·"}
           </button>
         ))}
       </div>
@@ -93,16 +106,23 @@ export default function Sidebar(p: Props) {
         <Item
           label="by me"
           count={data.mine}
-          on={f.source === 'mine'}
-          onClick={() => set({ source: f.source === 'mine' ? null : 'mine', author: null })}
+          on={f.source === "mine"}
+          onClick={() =>
+            set({ source: f.source === "mine" ? null : "mine", author: null })
+          }
         />
         <Item
           label="by others"
           count={data.others}
-          on={f.source === 'others'}
-          onClick={() => set({ source: f.source === 'others' ? null : 'others', author: null })}
+          on={f.source === "others"}
+          onClick={() =>
+            set({
+              source: f.source === "others" ? null : "others",
+              author: null,
+            })
+          }
         />
-        {f.source === 'others' &&
+        {f.source === "others" &&
           data.authors.map(([a, n]) => (
             <Item
               key={a}
@@ -123,7 +143,9 @@ export default function Sidebar(p: Props) {
               label={String(y)}
               count={n}
               on={f.year === y}
-              onClick={() => set({ year: f.year === y ? null : y, month: null })}
+              onClick={() =>
+                set({ year: f.year === y ? null : y, month: null })
+              }
             />
             {f.year === y &&
               data.months.map(([m, mn]) => (
@@ -139,7 +161,6 @@ export default function Sidebar(p: Props) {
           </div>
         ))}
       </div>
-
     </aside>
   );
 }

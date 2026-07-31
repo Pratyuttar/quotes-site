@@ -4,13 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import Sidebar from './Sidebar';
 import QuoteCard from './QuoteCard';
-import { supabase, Quote, Theme, THEMES, Filters, EMPTY, apply, facets, byRecency } from '@/lib/data';
+import { supabase, Quote, Theme, THEMES, Palette, PALETTES, Filters, EMPTY, apply, facets, byRecency } from '@/lib/data';
 
 export default function QuoteApp({ initial }: { initial: Quote[] }) {
   const [quotes, setQuotes] = useState(initial);
   const [f, setF] = useState<Filters>(EMPTY);
   const [session, setSession] = useState<Session | null>(null);
-  const [theme, setTheme] = useState<'ink' | 'soft'>('ink');
+  const [theme, setTheme] = useState<Palette>('ink');
   const [font, setFont] = useState<'script' | 'type' | 'plain'>('plain');
   const [drawer, setDrawer] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
@@ -30,7 +30,7 @@ export default function QuoteApp({ initial }: { initial: Quote[] }) {
   useEffect(() => {
     const t = localStorage.getItem('q.theme');
     const f = localStorage.getItem('q.font');
-    if (t === 'soft' || t === 'ink') setTheme(t);
+    if (t === 'soft' || t === 'ink' || t === 'coffee') setTheme(t);
     if (f === 'type' || f === 'plain' || f === 'script') setFont(f);
     setReady(true);
   }, []);
@@ -59,6 +59,13 @@ export default function QuoteApp({ initial }: { initial: Quote[] }) {
     if (error) { setQuotes(before); setErr(error.message); }
   }
 
+  async function remove(id: number) {
+    const before = quotes;
+    setQuotes((qs) => qs.filter((q) => q.id !== id));
+    const { error } = await supabase.from('quotes').delete().eq('id', id);
+    if (error) { setQuotes(before); setErr(error.message); }
+  }
+
   async function add(body: string, author: string, themes: Theme[]) {
     const now = new Date();
     const row = {
@@ -82,7 +89,8 @@ export default function QuoteApp({ initial }: { initial: Quote[] }) {
 
       <Sidebar
         data={data} f={f} set={set}
-        theme={theme} setTheme={setTheme}
+        theme={theme}
+        cycleTheme={() => setTheme(PALETTES[(PALETTES.indexOf(theme) + 1) % PALETTES.length])}
         font={font} setFont={setFont}
         open={drawer}
         reset={reset} active={active}
@@ -132,6 +140,7 @@ export default function QuoteApp({ initial }: { initial: Quote[] }) {
                 key={q.id} q={q} owner={owner}
                 onFavorite={(id, next) => patch(id, { favorite: next })}
                 onRetag={patch}
+                onDelete={remove}
               />
             ))
           )}
